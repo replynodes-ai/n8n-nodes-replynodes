@@ -8,7 +8,7 @@ Give your n8n workflows and AI agents clean web data. Turn any URL into Markdown
 
 ## Install
 
-On n8n Cloud or a self-hosted instance:
+On a self-hosted n8n instance:
 
 1. Go to **Settings > Community Nodes**.
 2. Click **Install**.
