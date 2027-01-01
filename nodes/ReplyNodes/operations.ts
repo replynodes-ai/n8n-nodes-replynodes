@@ -281,12 +281,12 @@ export const operations: OperationDefinition[] = [
 		value: 'search',
 		action: 'Search the web',
 		description:
-			'Search the public web (English only) and return ranked results with title, URL, and snippet. Works without an API key up to a daily limit.',
+			'Search the public web (English only) and return ranked results with title, URL, and snippet. Requires a ReplyNodes API key.',
 		method: 'GET',
 		baseURL: API_BASE_URL,
 		path: '/v1/web/search',
 		requestKind: 'query',
-		auth: 'optional',
+		auth: 'required',
 		responseKind: 'json',
 		example: { text: 'n8n workflow automation' },
 		fields: [
@@ -359,12 +359,12 @@ export const operations: OperationDefinition[] = [
 		value: 'scrape',
 		action: 'Scrape a web page',
 		description:
-			'Fetch one web page and return clean Markdown plus metadata, links, and images as JSON. Works without an API key up to a daily limit.',
+			'Fetch one web page and return clean Markdown plus metadata, links, and images as JSON. Requires a ReplyNodes API key.',
 		method: 'GET',
 		baseURL: API_BASE_URL,
 		path: '/v1/webcontext/scrape',
 		requestKind: 'query',
-		auth: 'optional',
+		auth: 'required',
 		responseKind: 'json',
 		example: { url: 'https://example.com' },
 		fields: [

@@ -42,8 +42,8 @@ test('free operations never send the key, even when a credential is set', async 
 
 test('optional-key operation runs anonymously without a credential', async () => {
 	const { context, calls } = fakeContext({
-		items: [{ resource: 'web', operation: 'search', text: 'n8n' }],
-		respond: () => ({ data: { data: [] }, meta: {} }),
+		items: [{ resource: 'brand', operation: 'getLogoKit', domain: 'stripe.com' }],
+		respond: () => ({ data: {}, meta: {} }),
 	});
 
 	await executeReplyNodes.call(context);
@@ -55,7 +55,7 @@ test('optional-key and keyed operations use the credential when one is set', asy
 	const { context, calls } = fakeContext({
 		withCredential: true,
 		items: [
-			{ resource: 'web', operation: 'search', text: 'n8n' },
+			{ resource: 'brand', operation: 'getLogoKit', domain: 'stripe.com' },
 			{ resource: 'brand', operation: 'getFonts', domainOrUrl: 'stripe.com' },
 		],
 		respond: () => ({ data: {} }),

@@ -83,9 +83,9 @@ test('typed fields: required ones on the node, optional ones under Options', () 
 	const search = properties.filter((p) => shownFor(p, 'search'));
 	assert.deepEqual(
 		search.map((p) => p.name),
-		['text', 'options'],
+		['apiKeyNotice', 'text', 'options'],
 	);
-	const optionNames = (search[1].options ?? []).map((o) => (o as INodeProperties).name);
+	const optionNames = (search[2].options ?? []).map((o) => (o as INodeProperties).name);
 	assert.deepEqual(optionNames, ['engines', 'language', 'limit', 'page', 'timeRange']);
 
 	const crawl = properties.filter((p) => shownFor(p, 'crawlSite'));

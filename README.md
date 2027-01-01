@@ -4,7 +4,7 @@ Give your n8n workflows and AI agents clean web data. Turn any URL into Markdown
 
 **URL to Markdown, Get Brand, and Get Logo Image are free and need no API key or signup.** Install the node and run them right away.
 
-[ReplyNodes](https://replynodes.com?utm_source=n8n&utm_medium=integration&utm_campaign=n8n-readme) is a read-only web data API built for AI agents.
+[ReplyNodes](https://replynodes.com?utm_source=n8n&utm_medium=integration&utm_campaign=n8n-readme) is a web data API and MCP server built for AI agents.
 
 ## Install
 
@@ -36,8 +36,8 @@ The key is only sent to `api.replynodes.com`. n8n tests it against a status endp
 | Brand | Get Brand | Name, description, logos, colors, fonts, and social links for a domain | Not needed (free daily allowance) |
 | Brand | Get Logo Image | The logo as an image file (n8n binary data) | Not needed |
 | Brand | Get Logo Kit | Logo, favicon, and social image URLs as JSON | Optional (free daily allowance without one) |
-| Web | Search | Ranked web results with title, URL, and snippet | Optional (free daily allowance without one) |
-| Web | Scrape | One page as Markdown plus metadata, links, and images | Optional (free daily allowance without one) |
+| Web | Search | Ranked web results with title, URL, and snippet | Required |
+| Web | Scrape | One page as Markdown plus metadata, links, and images | Required |
 | Brand | Get Fonts | Font families and where they are used | Required |
 | Brand | Get Styleguide | Colors, typography, spacing, and component styles | Required |
 | Brand | Search Brands | Companies matching a name, with domain and logo | Required |
@@ -52,7 +52,7 @@ Domain fields accept either `stripe.com` or a full URL like `https://stripe.com/
 
 Copy a workflow below and paste it into an empty n8n canvas (Ctrl+V or Cmd+V).
 
-More complete workflows are in [`recipes/`](recipes/): URL to Markdown, brand lookup, competitor research, and an AI agent with ReplyNodes tools. Import one with **Workflows > Import from File**.
+More complete workflows are in [`recipes/`](recipes/): URL to Markdown, brand lookup, competitor research, and an AI agent with ReplyNodes tools. Import one with **Workflows > Import from File**. Recipes that use Search need a ReplyNodes credential.
 
 ### 1. Read a web page as Markdown
 
@@ -99,7 +99,7 @@ Get Brand returns colors, fonts, and logo URLs. Get Logo Image returns the logo 
 
 ### 3. Search the web, then read the top result
 
-Search returns ranked results. The second node reads the first result's URL as Markdown.
+Search returns ranked results. The second node reads the first result's URL as Markdown. Search needs a ReplyNodes credential (see [Credentials](#credentials)); URL to Markdown does not.
 
 ```json
 {
