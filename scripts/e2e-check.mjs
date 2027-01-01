@@ -107,13 +107,13 @@ if (mode === 'free') {
 
 	if (!skipSearch) {
 		const [search] = items(run, 'Search');
-		assert.ok(Array.isArray(search.json.data.data) && search.json.data.data.length > 0);
-		ok(`Search: ${search.json.data.data.length} results anonymously`);
+		assert.match(search.json.error, /needs a ReplyNodes API key/);
+		ok('Search without a key: clear error item');
 	}
 
 	const [scrape] = items(run, 'Scrape');
-	assert.equal(typeof scrape.json.data.markdown, 'string');
-	ok('Scrape: anonymous call');
+	assert.match(scrape.json.error, /needs a ReplyNodes API key/);
+	ok('Scrape without a key: clear error item');
 
 	const [crawl] = items(run, 'Crawl Without Key');
 	assert.match(crawl.json.error, /needs a ReplyNodes API key/);
@@ -135,9 +135,11 @@ if (mode === 'keyed') {
 		'Crawl Site',
 		'Search With Key',
 		'Get Brand With Key Set',
+		'Scrape With Key',
 	].filter((node) => !(skipSearch && node === 'Search With Key'))) {
 		const [item] = items(run, node);
 		assert.equal(item.json.error, undefined, `${node}: ${item.json.error}`);
+		if (node === 'Scrape With Key') assert.equal(typeof item.json.data.markdown, 'string');
 		ok(`${node}: ${Object.keys(item.json).join(', ')}`);
 	}
 	process.exit(0);

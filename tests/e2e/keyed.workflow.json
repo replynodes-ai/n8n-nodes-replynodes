@@ -145,6 +145,27 @@
 					"name": "ReplyNodes e2e"
 				}
 			}
+		},
+		{
+			"parameters": {
+				"resource": "web",
+				"operation": "scrape",
+				"url": "https://example.com",
+				"options": {
+					"maxChars": 500
+				}
+			},
+			"id": "e2eKeyedOps0001-7",
+			"name": "Scrape With Key",
+			"type": "@replynodes/n8n-nodes-replynodes.replyNodes",
+			"typeVersion": 1,
+			"position": [320, 1120],
+			"credentials": {
+				"replyNodesApi": {
+					"id": "e2eReplyNodesKey",
+					"name": "ReplyNodes e2e"
+				}
+			}
 		}
 	],
 	"connections": {
@@ -183,6 +204,11 @@
 					},
 					{
 						"node": "Get Brand With Key Set",
+						"type": "main",
+						"index": 0
+					},
+					{
+						"node": "Scrape With Key",
 						"type": "main",
 						"index": 0
 					}

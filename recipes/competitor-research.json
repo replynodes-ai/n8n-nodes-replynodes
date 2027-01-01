@@ -30,6 +30,8 @@
 				}
 			},
 			"id": "search",
+			"notes": "Search needs a ReplyNodes credential. Create a ReplyNodes API key and select it on this node.",
+			"notesInFlow": true,
 			"name": "Search",
 			"type": "@replynodes/n8n-nodes-replynodes.replyNodes",
 			"typeVersion": 1,

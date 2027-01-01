@@ -74,7 +74,8 @@
 			"name": "Search",
 			"type": "@replynodes/n8n-nodes-replynodes.replyNodes",
 			"typeVersion": 1,
-			"position": [320, 640]
+			"position": [320, 640],
+			"onError": "continueRegularOutput"
 		},
 		{
 			"parameters": {
@@ -89,7 +90,8 @@
 			"name": "Scrape",
 			"type": "@replynodes/n8n-nodes-replynodes.replyNodes",
 			"typeVersion": 1,
-			"position": [320, 800]
+			"position": [320, 800],
+			"onError": "continueRegularOutput"
 		},
 		{
 			"parameters": {

@@ -57,6 +57,8 @@
 				}
 			},
 			"id": "t-search",
+			"notes": "Search the Web needs a ReplyNodes credential. Create a ReplyNodes API key and select it on this node.",
+			"notesInFlow": true,
 			"name": "Search the Web",
 			"type": "@replynodes/n8n-nodes-replynodes.replyNodesTool",
 			"typeVersion": 1,

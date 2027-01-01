@@ -1,6 +1,8 @@
 # Runs the node inside a real n8n instance on a GitHub-hosted runner.
-# Manual only: it calls the live ReplyNodes endpoints and uses free daily allowances.
-# Keyed operations run only when the REPLYNODES_API_KEY repository secret is set.
+# Manual only: it calls the live ReplyNodes endpoints. Brand and URL-to-Markdown run without a key;
+# Search, Scrape and the competitor-research recipe need a key, so they run in the keyed step only,
+# which runs when the REPLYNODES_API_KEY repository secret is set. Without a key the free step
+# checks that Search and Scrape fail with a clear "needs a ReplyNodes API key" error.
 
 name: E2E in n8n
 
@@ -8,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       skip_search:
-        description: 'Skip the Search operation (and the recipe that uses it)'
+        description: 'Skip the Search operation (and the competitor-research recipe, which starts with it)'
         type: boolean
         default: false
 
@@ -90,7 +92,7 @@ jobs:
           kill %1 || true
           sleep 3
 
-      - name: Free operations without a credential
+      - name: Free operations without a credential (and keyless errors for Search and Scrape)
         run: |
           n8n import:workflow --input="$E2E_DIR/free.workflow.json"
           n8n execute --id e2eFreeOps00001 --rawOutput > "$RUNNER_TEMP/free.out"
@@ -103,16 +105,14 @@ jobs:
           done
 
       - name: Run the recipes that need no key or chat model
+        # competitor-research starts with Search, which needs a key, so it runs in the keyed step.
         run: |
-          for pair in url-to-markdown:rnRecipeMd00001 brand-lookup:rnRecipeBrand01 competitor-research:rnRecipeComp001; do
+          for pair in url-to-markdown:rnRecipeMd00001 brand-lookup:rnRecipeBrand01; do
             name="${pair%%:*}"; id="${pair##*:}"
-            if [ "$name" = competitor-research ] && [ "$E2E_SKIP_SEARCH" = "true" ]; then
-              echo "::notice::competitor-research skipped (it starts with Search)"
-              continue
-            fi
             n8n execute --id "$id" --rawOutput > "$RUNNER_TEMP/$name.out"
             node scripts/e2e-check.mjs recipe "$name" "$N8N_LOG_FILE_LOCATION"
           done
+          echo "::notice::competitor-research needs a ReplyNodes key; it runs in the keyed step"
 
       - name: Keyed operations with the test key
         if: ${{ !cancelled() }}
@@ -130,6 +130,17 @@ jobs:
           n8n import:workflow --input="$E2E_DIR/keyed.workflow.json"
           n8n execute --id e2eKeyedOps0001 --rawOutput > "$RUNNER_TEMP/keyed.out"
           node scripts/e2e-check.mjs keyed "$N8N_LOG_FILE_LOCATION"
+          if [ "$E2E_SKIP_SEARCH" = "true" ]; then
+            echo "::notice::competitor-research skipped (it starts with Search)"
+            exit 0
+          fi
+          # The recipe ships without a credential; attach the test key to its Search node.
+          recipe="$E2E_DIR/competitor-research.json"
+          jq '(.nodes[] | select(.parameters.operation == "search")) += {credentials: {replyNodesApi: {id: "e2eReplyNodesKey", name: "ReplyNodes e2e"}}}' "$recipe" > "$recipe.tmp"
+          mv "$recipe.tmp" "$recipe"
+          n8n import:workflow --input="$recipe"
+          n8n execute --id rnRecipeComp001 --rawOutput > "$RUNNER_TEMP/competitor-research.out"
+          node scripts/e2e-check.mjs recipe competitor-research "$N8N_LOG_FILE_LOCATION"
 
       - name: Show n8n logs on failure
         if: failure()
