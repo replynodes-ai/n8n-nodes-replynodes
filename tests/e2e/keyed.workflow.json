@@ -202,6 +202,25 @@
 					"name": "ReplyNodes e2e"
 				}
 			}
+		},
+		{
+			"parameters": {
+				"resource": "brand",
+				"operation": "getBrand",
+				"domain": "not a domain"
+			},
+			"id": "e2eKeyedOps0001-10",
+			"name": "Invalid Domain With Key",
+			"type": "@replynodes/n8n-nodes-replynodes.replyNodes",
+			"typeVersion": 1,
+			"position": [320, 1600],
+			"credentials": {
+				"replyNodesApi": {
+					"id": "e2eReplyNodesKey",
+					"name": "ReplyNodes e2e"
+				}
+			},
+			"onError": "continueRegularOutput"
 		}
 	],
 	"connections": {
@@ -255,6 +274,11 @@
 					},
 					{
 						"node": "Get Logo Kit With Key",
+						"type": "main",
+						"index": 0
+					},
+					{
+						"node": "Invalid Domain With Key",
 						"type": "main",
 						"index": 0
 					}

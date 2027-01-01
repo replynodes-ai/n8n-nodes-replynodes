@@ -108,19 +108,6 @@
 			"typeVersion": 1,
 			"position": [320, 960],
 			"onError": "continueRegularOutput"
-		},
-		{
-			"parameters": {
-				"resource": "brand",
-				"operation": "getBrand",
-				"domain": "not a domain"
-			},
-			"id": "e2eFreeOps00001-7",
-			"name": "Invalid Domain",
-			"type": "@replynodes/n8n-nodes-replynodes.replyNodes",
-			"typeVersion": 1,
-			"position": [320, 1120],
-			"onError": "continueRegularOutput"
 		}
 	],
 	"connections": {
@@ -159,11 +146,6 @@
 					},
 					{
 						"node": "Crawl Without Key",
-						"type": "main",
-						"index": 0
-					},
-					{
-						"node": "Invalid Domain",
 						"type": "main",
 						"index": 0
 					}

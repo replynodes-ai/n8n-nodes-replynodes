@@ -99,13 +99,17 @@ jobs:
           n8n execute --id e2eFreeOps00001 --rawOutput > "$RUNNER_TEMP/free.out"
           node scripts/e2e-check.mjs free "$N8N_LOG_FILE_LOCATION"
 
+      # The steps below are independent of the free step, so they run even if it failed (each failure
+      # still fails the job); only a cancelled run skips them.
       - name: Import every recipe
+        if: ${{ !cancelled() }}
         run: |
           for file in recipes/*.json; do
             n8n import:workflow --input="$E2E_DIR/$(basename "$file")"
           done
 
       - name: Run the recipe that needs no key or chat model
+        if: ${{ !cancelled() }}
         # brand-lookup and competitor-research need a key, so they run in the keyed step.
         run: |
           for pair in url-to-markdown:rnRecipeMd00001; do

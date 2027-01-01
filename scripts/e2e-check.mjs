@@ -116,10 +116,6 @@ if (mode === 'free') {
 	const [crawl] = items(run, 'Crawl Without Key');
 	assert.match(crawl.json.error, /needs a ReplyNodes API key/);
 	ok('Crawl Site without a key: clear error item');
-
-	const [invalid] = items(run, 'Invalid Domain');
-	assert.match(invalid.json.error, /not a valid domain/);
-	ok('Invalid domain: clear error item');
 	process.exit(0);
 }
 
@@ -148,6 +144,11 @@ if (mode === 'keyed') {
 		if (node === 'Get Logo Kit With Key') assert.ok(item.json.data, 'logo kit envelope');
 		ok(`${node}: ${Object.keys(item.json).join(', ')}`);
 	}
+
+	// With a key present, input validation is reached and rejects a malformed domain.
+	const [invalid] = items(run, 'Invalid Domain With Key');
+	assert.match(invalid.json.error, /not a valid domain/);
+	ok('Invalid domain with a key: clear error item');
 	process.exit(0);
 }
 
