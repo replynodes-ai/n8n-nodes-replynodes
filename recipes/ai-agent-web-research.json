@@ -57,6 +57,8 @@
 				}
 			},
 			"id": "t-search",
+			"notes": "Search the Web needs a ReplyNodes credential. Sign up for a key (500 free credits) and select it on this node.",
+			"notesInFlow": true,
 			"name": "Search the Web",
 			"type": "@replynodes/n8n-nodes-replynodes.replyNodesTool",
 			"typeVersion": 1,
@@ -69,6 +71,8 @@
 				"domain": "={{ $fromAI('domain', 'Company domain such as stripe.com', 'string') }}"
 			},
 			"id": "t-brand",
+			"notes": "Get Brand Data needs a ReplyNodes credential. Sign up for a key (500 free credits) and select it on this node.",
+			"notesInFlow": true,
 			"name": "Get Brand Data",
 			"type": "@replynodes/n8n-nodes-replynodes.replyNodesTool",
 			"typeVersion": 1,

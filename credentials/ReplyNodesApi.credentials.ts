@@ -31,7 +31,7 @@ export class ReplyNodesApi implements ICredentialType {
 			required: true,
 			default: '',
 			placeholder: 'rn_live_...',
-			description: `Your ReplyNodes API key. Create one for free at ${links.apiKeys}.`,
+			description: `Your ReplyNodes API key. Every operation except URL to Markdown needs one. Sign up for a key with 500 free credits at ${links.signup}, or manage keys at ${links.apiKeys}.`,
 		},
 	];
 

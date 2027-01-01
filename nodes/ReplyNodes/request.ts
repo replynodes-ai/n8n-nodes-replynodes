@@ -5,7 +5,7 @@ import {
 	type INode,
 } from 'n8n-workflow';
 import { version as packageVersion } from '../../package.json';
-import type { OperationDefinition, OperationField } from './operations';
+import { KEY_HOSTS, type OperationDefinition, type OperationField } from './operations';
 
 /** Sent on every request so ReplyNodes can count n8n usage. Carries no user or instance identifier. */
 export const SOURCE_HEADER = 'x-replynodes-source';
@@ -59,11 +59,23 @@ export function resolveFieldValues(
 	return input;
 }
 
+/**
+ * Builds the HTTP request for an operation. Pass `withKey` when the request will be sent with the
+ * API key: it is refused for any host outside KEY_HOSTS, and redirects are not followed so the key
+ * can never be forwarded to another host.
+ */
 export function buildRequest(
 	node: INode,
 	operation: OperationDefinition,
 	input: RequestInput,
+	options: { withKey?: boolean } = {},
 ): IHttpRequestOptions {
+	if (options.withKey && !KEY_HOSTS.includes(operation.baseURL)) {
+		throw new NodeOperationError(
+			node,
+			`${operation.name} does not use an API key, so the key is not sent to ${operation.baseURL}`,
+		);
+	}
 	const headers: IDataObject = {
 		...input.headers,
 		Accept: ACCEPT_BY_RESPONSE_KIND[operation.responseKind],
@@ -75,6 +87,7 @@ export function buildRequest(
 		baseURL: operation.baseURL,
 		url: fillPath(node, operation, input.pathParameters),
 		headers,
+		...(options.withKey ? { disableFollowRedirect: true } : {}),
 	};
 
 	const query = withoutEmptyValues(input.query);

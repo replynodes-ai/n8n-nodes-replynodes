@@ -135,7 +135,7 @@
 				"domain": "n8n.io"
 			},
 			"id": "e2eKeyedOps0001-6",
-			"name": "Get Brand With Key Set",
+			"name": "Get Brand With Key",
 			"type": "@replynodes/n8n-nodes-replynodes.replyNodes",
 			"typeVersion": 1,
 			"position": [320, 960],
@@ -145,6 +145,82 @@
 					"name": "ReplyNodes e2e"
 				}
 			}
+		},
+		{
+			"parameters": {
+				"resource": "web",
+				"operation": "scrape",
+				"url": "https://example.org",
+				"options": {
+					"maxChars": 500
+				}
+			},
+			"id": "e2eKeyedOps0001-7",
+			"name": "Scrape With Key",
+			"type": "@replynodes/n8n-nodes-replynodes.replyNodes",
+			"typeVersion": 1,
+			"position": [320, 1120],
+			"credentials": {
+				"replyNodesApi": {
+					"id": "e2eReplyNodesKey",
+					"name": "ReplyNodes e2e"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"resource": "brand",
+				"operation": "getLogoImage",
+				"domain": "n8n.io"
+			},
+			"id": "e2eKeyedOps0001-8",
+			"name": "Get Logo Image With Key",
+			"type": "@replynodes/n8n-nodes-replynodes.replyNodes",
+			"typeVersion": 1,
+			"position": [320, 1280],
+			"credentials": {
+				"replyNodesApi": {
+					"id": "e2eReplyNodesKey",
+					"name": "ReplyNodes e2e"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"resource": "brand",
+				"operation": "getLogoKit",
+				"domain": "n8n.io"
+			},
+			"id": "e2eKeyedOps0001-9",
+			"name": "Get Logo Kit With Key",
+			"type": "@replynodes/n8n-nodes-replynodes.replyNodes",
+			"typeVersion": 1,
+			"position": [320, 1440],
+			"credentials": {
+				"replyNodesApi": {
+					"id": "e2eReplyNodesKey",
+					"name": "ReplyNodes e2e"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"resource": "brand",
+				"operation": "getBrand",
+				"domain": "not a domain"
+			},
+			"id": "e2eKeyedOps0001-10",
+			"name": "Invalid Domain With Key",
+			"type": "@replynodes/n8n-nodes-replynodes.replyNodes",
+			"typeVersion": 1,
+			"position": [320, 1600],
+			"credentials": {
+				"replyNodesApi": {
+					"id": "e2eReplyNodesKey",
+					"name": "ReplyNodes e2e"
+				}
+			},
+			"onError": "continueRegularOutput"
 		}
 	],
 	"connections": {
@@ -182,7 +258,27 @@
 						"index": 0
 					},
 					{
-						"node": "Get Brand With Key Set",
+						"node": "Get Brand With Key",
+						"type": "main",
+						"index": 0
+					},
+					{
+						"node": "Scrape With Key",
+						"type": "main",
+						"index": 0
+					},
+					{
+						"node": "Get Logo Image With Key",
+						"type": "main",
+						"index": 0
+					},
+					{
+						"node": "Get Logo Kit With Key",
+						"type": "main",
+						"index": 0
+					},
+					{
+						"node": "Invalid Domain With Key",
 						"type": "main",
 						"index": 0
 					}

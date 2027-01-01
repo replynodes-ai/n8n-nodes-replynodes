@@ -1,4 +1,5 @@
 // Checks the output of `n8n execute --rawOutput` and n8n's node type list in the e2e workflow.
+// Only URL to Markdown runs without a credential; every other operation needs a ReplyNodes API key.
 // Usage:
 //   node scripts/e2e-check.mjs types <nodes.json> <workflow.json>...
 //   node scripts/e2e-check.mjs free <n8n log file or execute stdout>
@@ -87,41 +88,34 @@ if (mode === 'types') {
 if (mode === 'free') {
 	const run = readExecution(args[0]);
 
-	const [brand] = items(run, 'Get Brand');
-	assert.equal(brand.json.domain, 'n8n.io');
-	ok('Get Brand: URL input reduced to n8n.io');
-
-	const [logo] = items(run, 'Get Logo Image');
-	assert.match(logo.binary.data.mimeType, /^image\//);
-	assert.equal(logo.json.fileName, logo.binary.data.fileName);
-	ok(`Get Logo Image: binary ${logo.binary.data.mimeType} ${logo.json.fileName}`);
+	for (const node of [
+		'Get Brand Without Key',
+		'Get Logo Image Without Key',
+		'Get Logo Kit Without Key',
+	]) {
+		const [item] = items(run, node);
+		assert.match(item.json.error, /needs a ReplyNodes API key/);
+		ok(`${node}: clear error item, no request sent`);
+	}
 
 	const [md] = items(run, 'URL to Markdown');
 	assert.equal(md.json.url, 'https://example.com/');
 	assert.match(md.json.markdown, /^---/);
 	ok(`URL to Markdown: ${md.json.markdown.length} chars with front matter`);
 
-	const [kit] = items(run, 'Get Logo Kit');
-	assert.ok(kit.json.data, 'logo kit envelope');
-	ok('Get Logo Kit: anonymous call');
-
 	if (!skipSearch) {
 		const [search] = items(run, 'Search');
-		assert.ok(Array.isArray(search.json.data.data) && search.json.data.data.length > 0);
-		ok(`Search: ${search.json.data.data.length} results anonymously`);
+		assert.match(search.json.error, /needs a ReplyNodes API key/);
+		ok('Search without a key: clear error item');
 	}
 
 	const [scrape] = items(run, 'Scrape');
-	assert.equal(typeof scrape.json.data.markdown, 'string');
-	ok('Scrape: anonymous call');
+	assert.match(scrape.json.error, /needs a ReplyNodes API key/);
+	ok('Scrape without a key: clear error item');
 
 	const [crawl] = items(run, 'Crawl Without Key');
 	assert.match(crawl.json.error, /needs a ReplyNodes API key/);
 	ok('Crawl Site without a key: clear error item');
-
-	const [invalid] = items(run, 'Invalid Domain');
-	assert.match(invalid.json.error, /not a valid domain/);
-	ok('Invalid domain: clear error item');
 	process.exit(0);
 }
 
@@ -134,12 +128,27 @@ if (mode === 'keyed') {
 		'Map Site',
 		'Crawl Site',
 		'Search With Key',
-		'Get Brand With Key Set',
+		'Get Brand With Key',
+		'Get Logo Image With Key',
+		'Get Logo Kit With Key',
+		'Scrape With Key',
 	].filter((node) => !(skipSearch && node === 'Search With Key'))) {
 		const [item] = items(run, node);
 		assert.equal(item.json.error, undefined, `${node}: ${item.json.error}`);
+		if (node === 'Scrape With Key') assert.equal(typeof item.json.data.markdown, 'string');
+		if (node === 'Get Brand With Key') assert.equal(item.json.domain, 'n8n.io');
+		if (node === 'Get Logo Image With Key') {
+			assert.match(item.binary.data.mimeType, /^image\//);
+			assert.equal(item.json.fileName, item.binary.data.fileName);
+		}
+		if (node === 'Get Logo Kit With Key') assert.ok(item.json.data, 'logo kit envelope');
 		ok(`${node}: ${Object.keys(item.json).join(', ')}`);
 	}
+
+	// With a key present, input validation is reached and rejects a malformed domain.
+	const [invalid] = items(run, 'Invalid Domain With Key');
+	assert.match(invalid.json.error, /not a valid domain/);
+	ok('Invalid domain with a key: clear error item');
 	process.exit(0);
 }
 

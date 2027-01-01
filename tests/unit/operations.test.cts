@@ -5,6 +5,8 @@ import { ReplyNodesApi } from '../../credentials/ReplyNodesApi.credentials';
 import { ReplyNodes } from '../../nodes/ReplyNodes/ReplyNodes.node.ts';
 import {
 	API_BASE_URL,
+	KEY_HOSTS,
+	MARKDOWN_BASE_URL,
 	operations,
 	type OperationDefinition,
 } from '../../nodes/ReplyNodes/operations';
@@ -32,24 +34,34 @@ test('every path placeholder has a path parameter and a field that fills it', ()
 	}
 });
 
-test('only API host operations can use a key', () => {
+test('only URL to Markdown is keyless; every other operation needs a key and a key host', () => {
 	for (const op of operations) {
-		if (op.baseURL === API_BASE_URL) {
-			assert.notEqual(op.auth, 'none', `${op.value} on the API host`);
+		if (op.value === 'urlToMarkdown') {
+			assert.equal(op.baseURL, MARKDOWN_BASE_URL);
+			assert.equal(op.auth, 'none');
 		} else {
-			assert.equal(op.auth, 'none', `${op.value} on a free host`);
+			assert.equal(op.auth, 'required', `${op.value} needs a key`);
+			assert.ok(KEY_HOSTS.includes(op.baseURL), `${op.value} is on a key host`);
 		}
 	}
+	assert.equal(KEY_HOSTS.includes(MARKDOWN_BASE_URL), false);
 });
 
 test('descriptions tell AI agents whether a key is needed', () => {
 	for (const op of operations) {
 		const expected = {
 			none: /Free, no API key needed\.$/,
-			optional: /Works without an API key up to a daily limit\.$/,
 			required: /Requires a ReplyNodes API key\.$/,
 		}[op.auth];
 		assert.match(op.description, expected, op.value);
+	}
+});
+
+test('brand and logo operations say they need an API key everywhere they are described', () => {
+	for (const value of ['getBrand', 'getLogoImage', 'getLogoKit']) {
+		const op = operations.find((o) => o.value === value);
+		assert.ok(op);
+		assert.doesNotMatch(op.description, /free|without an api key|no api key/i, value);
 	}
 });
 
@@ -83,9 +95,9 @@ test('typed fields: required ones on the node, optional ones under Options', () 
 	const search = properties.filter((p) => shownFor(p, 'search'));
 	assert.deepEqual(
 		search.map((p) => p.name),
-		['text', 'options'],
+		['apiKeyNotice', 'text', 'options'],
 	);
-	const optionNames = (search[1].options ?? []).map((o) => (o as INodeProperties).name);
+	const optionNames = (search[2].options ?? []).map((o) => (o as INodeProperties).name);
 	assert.deepEqual(optionNames, ['engines', 'language', 'limit', 'page', 'timeRange']);
 
 	const crawl = properties.filter((p) => shownFor(p, 'crawlSite'));

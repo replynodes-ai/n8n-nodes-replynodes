@@ -1,6 +1,9 @@
 # Runs the node inside a real n8n instance on a GitHub-hosted runner.
-# Manual only: it calls the live ReplyNodes endpoints and uses free daily allowances.
-# Keyed operations run only when the REPLYNODES_API_KEY repository secret is set.
+# Manual only: it calls the live ReplyNodes endpoints. Only URL to Markdown runs without a key.
+# Brand, logo, Search, Scrape, and the brand-lookup and competitor-research recipes need a key, so they
+# run in the keyed step only, which runs when the REPLYNODES_API_KEY repository secret is set. Without
+# a key the no-credential step checks that those operations fail with a clear "needs a ReplyNodes API
+# key" error before any request is sent.
 
 name: E2E in n8n
 
@@ -8,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       skip_search:
-        description: 'Skip the Search operation (and the recipe that uses it)'
+        description: 'Skip the Search operation (and the competitor-research recipe, which starts with it)'
         type: boolean
         default: false
 
@@ -90,29 +93,31 @@ jobs:
           kill %1 || true
           sleep 3
 
-      - name: Free operations without a credential
+      - name: URL to Markdown without a credential (and missing-key errors for every keyed operation)
         run: |
           n8n import:workflow --input="$E2E_DIR/free.workflow.json"
           n8n execute --id e2eFreeOps00001 --rawOutput > "$RUNNER_TEMP/free.out"
           node scripts/e2e-check.mjs free "$N8N_LOG_FILE_LOCATION"
 
+      # The steps below are independent of the free step, so they run even if it failed (each failure
+      # still fails the job); only a cancelled run skips them.
       - name: Import every recipe
+        if: ${{ !cancelled() }}
         run: |
           for file in recipes/*.json; do
             n8n import:workflow --input="$E2E_DIR/$(basename "$file")"
           done
 
-      - name: Run the recipes that need no key or chat model
+      - name: Run the recipe that needs no key or chat model
+        if: ${{ !cancelled() }}
+        # brand-lookup and competitor-research need a key, so they run in the keyed step.
         run: |
-          for pair in url-to-markdown:rnRecipeMd00001 brand-lookup:rnRecipeBrand01 competitor-research:rnRecipeComp001; do
+          for pair in url-to-markdown:rnRecipeMd00001; do
             name="${pair%%:*}"; id="${pair##*:}"
-            if [ "$name" = competitor-research ] && [ "$E2E_SKIP_SEARCH" = "true" ]; then
-              echo "::notice::competitor-research skipped (it starts with Search)"
-              continue
-            fi
             n8n execute --id "$id" --rawOutput > "$RUNNER_TEMP/$name.out"
             node scripts/e2e-check.mjs recipe "$name" "$N8N_LOG_FILE_LOCATION"
           done
+          echo "::notice::brand-lookup and competitor-research need a ReplyNodes key; they run in the keyed step"
 
       - name: Keyed operations with the test key
         if: ${{ !cancelled() }}
@@ -130,6 +135,24 @@ jobs:
           n8n import:workflow --input="$E2E_DIR/keyed.workflow.json"
           n8n execute --id e2eKeyedOps0001 --rawOutput > "$RUNNER_TEMP/keyed.out"
           node scripts/e2e-check.mjs keyed "$N8N_LOG_FILE_LOCATION"
+          # The recipes ship without a credential; attach the test key to every ReplyNodes node that
+          # needs one (all except URL to Markdown).
+          attach_key() {
+            recipe="$E2E_DIR/$1.json"
+            jq '(.nodes[] | select(.type == "CUSTOM.replyNodes" and .parameters.operation != "urlToMarkdown")) += {credentials: {replyNodesApi: {id: "e2eReplyNodesKey", name: "ReplyNodes e2e"}}}' "$recipe" > "$recipe.tmp"
+            mv "$recipe.tmp" "$recipe"
+            n8n import:workflow --input="$recipe"
+          }
+          attach_key brand-lookup
+          n8n execute --id rnRecipeBrand01 --rawOutput > "$RUNNER_TEMP/brand-lookup.out"
+          node scripts/e2e-check.mjs recipe brand-lookup "$N8N_LOG_FILE_LOCATION"
+          if [ "$E2E_SKIP_SEARCH" = "true" ]; then
+            echo "::notice::competitor-research skipped (it starts with Search)"
+            exit 0
+          fi
+          attach_key competitor-research
+          n8n execute --id rnRecipeComp001 --rawOutput > "$RUNNER_TEMP/competitor-research.out"
+          node scripts/e2e-check.mjs recipe competitor-research "$N8N_LOG_FILE_LOCATION"
 
       - name: Show n8n logs on failure
         if: failure()

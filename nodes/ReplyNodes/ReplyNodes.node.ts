@@ -18,7 +18,7 @@ export class ReplyNodes implements INodeType {
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description:
-			'Turn URLs into Markdown, get brand data and logos from a domain, and search, scrape, map, or crawl the web',
+			'Turn URLs into Markdown with no key, and get brand data and logos from a domain, search, scrape, map, or crawl the web with a ReplyNodes API key',
 		documentationUrl: links.docs,
 		defaults: { name: 'ReplyNodes' },
 		usableAsTool: true,

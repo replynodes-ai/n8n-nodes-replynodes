@@ -61,7 +61,7 @@ function operationInputs(operation: OperationDefinition): INodeProperties[] {
 
 	if (operation.auth === 'required') {
 		properties.push({
-			displayName: `This operation needs a ReplyNodes API key. <a href="${links.signup}" target="_blank">Get a free key</a>, then add it as a ReplyNodes credential.`,
+			displayName: `This operation needs a ReplyNodes API key. <a href="${links.signup}" target="_blank">Sign up for a key</a> (500 free credits), then add it as a ReplyNodes credential.`,
 			name: 'apiKeyNotice',
 			type: 'notice',
 			default: '',
