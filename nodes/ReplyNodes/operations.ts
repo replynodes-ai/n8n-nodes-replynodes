@@ -16,11 +16,13 @@ export type Resource = (typeof resources)[number]['value'];
 export type RequestKind = 'none' | 'query' | 'body';
 
 /**
- * none: never sends a key (free hosts).
- * optional: works without a key on the anonymous daily allowance; sends the key when a credential is set.
- * required: fails fast without a credential.
+ * none: never sends a key (URL to Markdown, the only keyless operation).
+ * required: fails fast without a credential and always sends it, only to a host in KEY_HOSTS.
  */
-export type AuthMode = 'none' | 'optional' | 'required';
+export type AuthMode = 'none' | 'required';
+
+/** The only hosts that ever receive the API key. The Markdown host is deliberately not listed. */
+export const KEY_HOSTS: readonly string[] = [API_BASE_URL, BRAND_BASE_URL, LOGO_IMAGE_BASE_URL];
 
 export type ResponseKind = 'json' | 'text' | 'binary';
 
@@ -114,12 +116,12 @@ export const operations: OperationDefinition[] = [
 		value: 'getBrand',
 		action: 'Get brand data for a domain',
 		description:
-			'Get the public brand profile of a company from its domain: name, description, logos, colors, fonts, and social links. Free, no API key needed.',
+			'Get the public brand profile of a company from its domain: name, description, logos, colors, fonts, and social links. Requires a ReplyNodes API key.',
 		method: 'GET',
 		baseURL: BRAND_BASE_URL,
 		path: '/{domain}',
 		requestKind: 'none',
-		auth: 'none',
+		auth: 'required',
 		responseKind: 'json',
 		pathParameters: [{ name: 'domain' }],
 		example: { domain: 'stripe.com' },
@@ -131,12 +133,12 @@ export const operations: OperationDefinition[] = [
 		value: 'getLogoImage',
 		action: 'Get a logo image for a domain',
 		description:
-			"Download a company's logo as an image file from its domain. Falls back to the favicon or a placeholder when no logo is found. Free, no API key needed.",
+			"Download a company's logo as an image file from its domain. Falls back to the favicon or a placeholder when no logo is found. Requires a ReplyNodes API key.",
 		method: 'GET',
 		baseURL: LOGO_IMAGE_BASE_URL,
 		path: '/{domain}',
 		requestKind: 'none',
-		auth: 'none',
+		auth: 'required',
 		responseKind: 'binary',
 		pathParameters: [{ name: 'domain' }],
 		example: { domain: 'stripe.com' },
@@ -148,12 +150,12 @@ export const operations: OperationDefinition[] = [
 		value: 'getLogoKit',
 		action: 'Get logo URLs for a domain',
 		description:
-			'Get the logo kit of a company as JSON: primary logo URL, logo variants, favicon, and social preview image. Works without an API key up to a daily limit.',
+			'Get the logo kit of a company as JSON: primary logo URL, logo variants, favicon, and social preview image. Requires a ReplyNodes API key.',
 		method: 'GET',
 		baseURL: API_BASE_URL,
 		path: '/v1/brand/logo',
 		requestKind: 'query',
-		auth: 'optional',
+		auth: 'required',
 		responseKind: 'json',
 		example: { domain: 'stripe.com' },
 		fields: [domainField],

@@ -30,7 +30,7 @@
 				}
 			},
 			"id": "search",
-			"notes": "Search needs a ReplyNodes credential. Create a ReplyNodes API key and select it on this node.",
+			"notes": "Search needs a ReplyNodes credential. Sign up for a key (500 free credits) and select it on this node.",
 			"notesInFlow": true,
 			"name": "Search",
 			"type": "@replynodes/n8n-nodes-replynodes.replyNodes",
@@ -65,6 +65,8 @@
 				"domain": "={{ $json.url }}"
 			},
 			"id": "brand",
+			"notes": "Get Brand needs a ReplyNodes credential. Sign up for a key (500 free credits) and select it on this node.",
+			"notesInFlow": true,
 			"name": "Get Brand",
 			"type": "@replynodes/n8n-nodes-replynodes.replyNodes",
 			"typeVersion": 1,

@@ -1,9 +1,12 @@
 /**
- * Manual smoke test: calls the three free ReplyNodes endpoints once each, using the node's own
- * request builder, and prints what came back. Not run in CI. Usage: npm run smoke
+ * Manual smoke test: calls Get Brand, Get Logo Image, and URL to Markdown once each, using the node's
+ * own request builder, and prints what came back. Not run in CI. Usage: npm run smoke
+ * Get Brand and Get Logo Image need a key: export REPLYNODES_API_KEY in your shell first, otherwise
+ * they are skipped. The key is sent only to the ReplyNodes key hosts, redirects are not followed, and
+ * the key is never printed.
  */
 import type { IDataObject, INode } from 'n8n-workflow';
-import { findOperation } from '../nodes/ReplyNodes/operations';
+import { KEY_HOSTS, findOperation } from '../nodes/ReplyNodes/operations';
 import { buildRequest, resolveFieldValues } from '../nodes/ReplyNodes/request';
 
 const node: INode = {
@@ -39,7 +42,7 @@ const checks: Array<[string, string, IDataObject, (res: Response, body: Buffer) 
 	[
 		'web',
 		'urlToMarkdown',
-		{ url: 'https://example.com' },
+		{ url: 'https://example.org' },
 		(res, body) => {
 			const text = body.toString('utf8').trim();
 			if (text.length === 0) throw new Error('empty markdown');
@@ -49,15 +52,28 @@ const checks: Array<[string, string, IDataObject, (res: Response, body: Buffer) 
 ];
 
 async function main() {
+	const apiKey = process.env.REPLYNODES_API_KEY;
 	let failed = 0;
 	for (const [resource, value, values, verify] of checks) {
 		const operation = findOperation(resource, value);
 		if (!operation) throw new Error(`unknown operation ${resource}/${value}`);
-		const request = buildRequest(node, operation, resolveFieldValues(node, operation, values));
+		const withKey = operation.auth !== 'none';
+		if (withKey && !apiKey) {
+			console.log(`skip ${value}: needs REPLYNODES_API_KEY`);
+			continue;
+		}
+		if (withKey && !KEY_HOSTS.includes(operation.baseURL)) {
+			throw new Error(`${value} is not on a ReplyNodes key host`);
+		}
+		const request = buildRequest(node, operation, resolveFieldValues(node, operation, values), {
+			withKey,
+		});
 		const url = new URL(`${request.baseURL}${request.url}`);
 		for (const [k, v] of Object.entries(request.qs ?? {})) url.searchParams.set(k, String(v));
 		try {
-			const res = await fetch(url, { headers: request.headers as Record<string, string> });
+			const headers = { ...(request.headers as Record<string, string>) };
+			if (withKey) headers.Authorization = `Bearer ${apiKey}`;
+			const res = await fetch(url, { headers, redirect: withKey ? 'manual' : 'follow' });
 			const body = Buffer.from(await res.arrayBuffer());
 			if (!res.ok) throw new Error(`HTTP ${res.status}: ${body.toString('utf8').slice(0, 200)}`);
 			const remaining = res.headers.get('x-ratelimit-remaining');

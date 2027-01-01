@@ -1,6 +1,6 @@
 {
 	"id": "e2eFreeOps00001",
-	"name": "e2e: free operations, no credential",
+	"name": "e2e: no credential",
 	"nodes": [
 		{
 			"parameters": {},
@@ -17,10 +17,11 @@
 				"domain": "https://www.n8n.io/pricing"
 			},
 			"id": "e2eFreeOps00001-0",
-			"name": "Get Brand",
+			"name": "Get Brand Without Key",
 			"type": "@replynodes/n8n-nodes-replynodes.replyNodes",
 			"typeVersion": 1,
-			"position": [320, 0]
+			"position": [320, 0],
+			"onError": "continueRegularOutput"
 		},
 		{
 			"parameters": {
@@ -29,10 +30,11 @@
 				"domain": "n8n.io"
 			},
 			"id": "e2eFreeOps00001-1",
-			"name": "Get Logo Image",
+			"name": "Get Logo Image Without Key",
 			"type": "@replynodes/n8n-nodes-replynodes.replyNodes",
 			"typeVersion": 1,
-			"position": [320, 160]
+			"position": [320, 160],
+			"onError": "continueRegularOutput"
 		},
 		{
 			"parameters": {
@@ -56,10 +58,11 @@
 				"domain": "n8n.io"
 			},
 			"id": "e2eFreeOps00001-3",
-			"name": "Get Logo Kit",
+			"name": "Get Logo Kit Without Key",
 			"type": "@replynodes/n8n-nodes-replynodes.replyNodes",
 			"typeVersion": 1,
-			"position": [320, 480]
+			"position": [320, 480],
+			"onError": "continueRegularOutput"
 		},
 		{
 			"parameters": {
@@ -125,12 +128,12 @@
 			"main": [
 				[
 					{
-						"node": "Get Brand",
+						"node": "Get Brand Without Key",
 						"type": "main",
 						"index": 0
 					},
 					{
-						"node": "Get Logo Image",
+						"node": "Get Logo Image Without Key",
 						"type": "main",
 						"index": 0
 					},
@@ -140,7 +143,7 @@
 						"index": 0
 					},
 					{
-						"node": "Get Logo Kit",
+						"node": "Get Logo Kit Without Key",
 						"type": "main",
 						"index": 0
 					},

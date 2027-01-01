@@ -1,7 +1,7 @@
 {
 	"name": "@replynodes/n8n-nodes-replynodes",
 	"version": "0.1.5",
-	"description": "n8n node for ReplyNodes: turn any URL into Markdown, get brand data and logos from a domain, and search, scrape, map, or crawl the web. Free operations need no API key.",
+	"description": "n8n node for ReplyNodes: turn any URL into Markdown, get brand data and logos from a domain, and search, scrape, map, or crawl the web. Brand, logo, search, and scrape operations need an API key (500 free credits on sign-up); URL to Markdown needs none.",
 	"license": "MIT",
 	"homepage": "https://github.com/replynodes-ai/n8n-nodes-replynodes#readme",
 	"bugs": {

@@ -9,6 +9,20 @@ const CAPABILITIES_URL =
 const NOT_IN_SPEC = new Set(['getLogoImage']);
 
 /**
+ * Transitional state: brand and logo calls need an API key from 1 February 2027 (replynodes.com/pricing),
+ * so the node already requires one. Until that date the live definition still allows anonymous calls
+ * for exactly these operations, so only their "needs a key" check accepts either answer. On and after
+ * the date the definition must say a key is required, and this exemption no longer applies.
+ * Everything else about these operations (host, path, parameters) is still checked.
+ */
+const KEY_REQUIRED_FROM = Date.parse('2027-02-01T00:00:00Z');
+const ANONYMOUS_UNTIL_KEY_DATE = new Set(['getBrand', 'getLogoImage', 'getLogoKit']);
+
+function mayStillBeAnonymous(value: string): boolean {
+	return ANONYMOUS_UNTIL_KEY_DATE.has(value) && Date.now() < KEY_REQUIRED_FROM;
+}
+
+/**
  * The definition lists the Markdown route as /md/{target} under the md host, but that host serves
  * it at /{target} (documented in llms.txt and on the host itself). Match it to the listed path.
  */
@@ -121,9 +135,17 @@ test('every operation matches the live ReplyNodes API definition', async () => {
 		}
 
 		const needsKey = (specOp.security ?? []).some((s) => Object.keys(s).length > 0);
+		const anonymousOk = mayStillBeAnonymous(op.value);
 		if (op.auth === 'required') {
-			assert.equal(needsKey, true, `${label}: marked as keyed but the API allows anonymous calls`);
+			if (!anonymousOk) {
+				assert.equal(
+					needsKey,
+					true,
+					`${label}: marked as keyed but the API allows anonymous calls`,
+				);
+			}
 		} else {
+			assert.equal(anonymousOk, false, `${label}: must require a key`);
 			assert.equal(needsKey, false, `${label}: the API now requires a key`);
 		}
 
@@ -131,7 +153,13 @@ test('every operation matches the live ReplyNodes API definition', async () => {
 			const route = routes.find((r) => r.route === op.path && r.method === op.method);
 			assert.ok(route, `${label}: not in callable_routes`);
 			assert.equal(route.callable, true, `${label}: not callable`);
-			assert.equal(route.auth_required, op.auth === 'required', `${label}: auth_required drifted`);
+			if (!anonymousOk) {
+				assert.equal(
+					route.auth_required,
+					op.auth === 'required',
+					`${label}: auth_required drifted`,
+				);
+			}
 		}
 	}
 });

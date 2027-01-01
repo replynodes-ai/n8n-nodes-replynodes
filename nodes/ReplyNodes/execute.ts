@@ -45,17 +45,17 @@ export async function executeReplyNodes(this: IExecuteFunctions): Promise<INodeE
 					`${operation.name} needs a ReplyNodes API key`,
 					{
 						itemIndex,
-						description: `Create a free key at ${links.signup} and select it in the ReplyNodes credential field. Get Brand, Get Logo Image, and URL to Markdown work without a key.`,
+						description: `Sign up for a key at ${links.signup} (500 free credits) and select it in the ReplyNodes credential field. Only URL to Markdown works without a key.`,
 					},
 				);
 			}
 
 			const input = readInput.call(this, operation, itemIndex);
-			const request = buildRequest(this.getNode(), operation, input);
-			const response =
-				hasCredential && operation.auth !== 'none'
-					? await this.helpers.httpRequestWithAuthentication.call(this, CREDENTIAL_NAME, request)
-					: await this.helpers.httpRequest(request);
+			const withKey = hasCredential && operation.auth !== 'none';
+			const request = buildRequest(this.getNode(), operation, input, { withKey });
+			const response = withKey
+				? await this.helpers.httpRequestWithAuthentication.call(this, CREDENTIAL_NAME, request)
+				: await this.helpers.httpRequest(request);
 
 			output.push(await toOutputItem.call(this, operation, input, response, itemIndex));
 		} catch (error) {
@@ -279,7 +279,7 @@ export function toNodeError(
 			description = `Try again ${reset}, or check your plan and usage at ${links.apiKeys}.`;
 		} else {
 			message = 'ReplyNodes free daily limit reached';
-			description = `The free limit resets ${reset}. For higher limits, create a free API key at ${links.signup} and add it as a ReplyNodes credential.`;
+			description = `The free limit resets ${reset}. For higher limits, sign up for an API key at ${links.signup} (500 free credits) and add it as a ReplyNodes credential.`;
 		}
 	} else if (status === 401 || status === 403) {
 		message = hasCredential

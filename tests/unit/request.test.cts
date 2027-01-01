@@ -24,7 +24,7 @@ function build(resource: string, value: string, values: Record<string, unknown>)
 	return buildRequest(testNode, operation, resolveFieldValues(testNode, operation, values));
 }
 
-test('each free operation targets its own subdomain', () => {
+test('each operation targets its own subdomain', () => {
 	assert.equal(
 		build('brand', 'getBrand', { domain: 'stripe.com' }).baseURL,
 		'https://brand.replynodes.com',
@@ -39,7 +39,7 @@ test('each free operation targets its own subdomain', () => {
 	);
 });
 
-test('keyed and optional-key operations target the API host', () => {
+test('API host operations target the API host', () => {
 	for (const [resource, value] of [
 		['brand', 'getLogoKit'],
 		['brand', 'getFonts'],
@@ -131,6 +131,32 @@ test('domain or URL field picks the matching query parameter', () => {
 	assert.deepEqual(build('brand', 'getFonts', { domainOrUrl: 'https://stripe.com/pricing' }).qs, {
 		url: 'https://stripe.com/pricing',
 	});
+});
+
+test('requests sent with a key do not follow redirects and only go to ReplyNodes key hosts', () => {
+	for (const [resource, value, values] of [
+		['brand', 'getBrand', { domain: 'stripe.com' }],
+		['brand', 'getLogoImage', { domain: 'stripe.com' }],
+		['brand', 'getLogoKit', { domain: 'stripe.com' }],
+		['web', 'search', { text: 'n8n' }],
+	] as const) {
+		const operation = op(resource, value);
+		const input = resolveFieldValues(testNode, operation, values);
+		assert.equal(
+			buildRequest(testNode, operation, input, { withKey: true }).disableFollowRedirect,
+			true,
+		);
+		assert.equal(buildRequest(testNode, operation, input).disableFollowRedirect, undefined);
+	}
+});
+
+test('the key is never attached to the Markdown host', () => {
+	const operation = op('web', 'urlToMarkdown');
+	const input = resolveFieldValues(testNode, operation, { url: 'https://example.com' });
+	assert.throws(
+		() => buildRequest(testNode, operation, input, { withKey: true }),
+		/does not use an API key/,
+	);
 });
 
 test('every request carries the source headers and never an Authorization header', () => {
